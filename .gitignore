@@ -1,0 +1,26 @@
+# Build outputs
+dist/
+**/bin/
+**/obj/
+**/.gradle/
+**/build/
+**/.cxx/
+**/local.properties
+*.user
+*.suo
+*.pdb
+*.ilk
+*.obj
+*.zip
+
+# Local SDK / downloads kept out of source control
+.android-sdk/
+.gradle-home/
+.deps/
+.devtools/
+.dotnet_cli/
+
+# Generated test media
+sample-frame.jpg
+capture.jpg
+*.log
