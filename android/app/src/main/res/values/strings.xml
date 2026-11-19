@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">TabScreen</string>
+    <string name="connect_title">Connect to your PC</string>
+    <string name="connect_subtitle">Start streaming on your Windows PC, then enter its address.</string>
+    <string name="address_hint">PC address (e.g. 192.168.1.20)</string>
+    <string name="port_hint">Port</string>
+    <string name="connect">Connect</string>
+    <string name="connecting">Connecting…</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="try_emulator_loopback">Use emulator loopback (10.0.2.2)</string>
+    <string name="status_idle">Not connected</string>
+    <string name="status_streaming">Streaming</string>
+    <string name="status_paused">Paused</string>
+</resources>
