@@ -1,37 +1,47 @@
 # TabScreen
 
-Use your Android tablet as a second screen for a Windows PC over your local network.
+Use your Android tablet as a second screen for a Windows PC — over your local network, or
+securely over the internet through an SSH tunnel.
 
 TabScreen has two halves that work together:
 
-- **Windows host** (`dist/windows/TabScreen.exe`): captures this PC's screen and streams it.
-- **Android app** (`dist/tabscreen-android-debug.apk`): shows the screen full-screen and sends your touches back to the PC.
+- **Windows host**: captures this PC's screen and audio and streams them.
+- **Android app**: shows the screen full-screen, plays the audio, and sends your touch,
+  stylus and keyboard input back to the PC.
 
-This is **v0.1 — mirror mode**. The tablet mirrors an existing desktop. A true Windows
-"extend" virtual monitor (the IddCx driver) is the next milestone; see [docs/ROADMAP.md](docs/ROADMAP.md).
+This is **mirror mode**. A true Windows "extend" virtual monitor (an IddCx driver) is a later
+milestone; see [docs/ROADMAP.md](docs/ROADMAP.md).
 
-## Why mirror mode first
+## Features
 
-The commercial product this was inspired by could show a blank screen when its hardware
-encoder failed. TabScreen v0.1 avoids that entire class of failure by design:
+- **Video** captured with DXGI Desktop Duplication, with a verified automatic fallback to GDI.
+- **Audio** from the PC's system output (WASAPI loopback), no virtual cable needed.
+- **Input**: tap as left click, drag as pointer move, one- or two-finger scroll,
+  Ctrl/Shift/Alt shortcuts, and a soft keyboard that types real Unicode into the PC.
+- **Works over Wi-Fi**, paced and congestion-aware so the picture stays in step with your
+  input instead of drifting seconds behind.
+- **Secure remote access** through an SSH tunnel with pinned host keys, so only SSH is ever
+  exposed and the stream port stays unreachable from the network.
+- **Honest diagnostics**: live fps, bitrate, round-trip time, dropped frames, current
+  encoder quality, and an up-front estimate of the bandwidth and frame rate your chosen
+  settings will actually achieve on this machine.
 
-1. **GPU-independent streaming.** Frames are captured with GDI and encoded as JPEG on the
-   CPU. There is no hardware-encoder negotiation to go wrong, so the display cannot come
-   up black because a GPU path silently failed.
-2. **Verified backends.** Where a faster DXGI capture path is available it is used, but only
-   after a real frame grab succeeds. If it cannot produce a frame, TabScreen falls back to
-   GDI automatically. You should never have to guess.
-3. **Honest diagnostics.** The host shows live fps, bitrate, round-trip time and dropped
-   frames so you can see what the pipeline is actually doing.
+## Why JPEG rather than H.264 (for now)
+
+JPEG needs no GPU, so the display cannot come up black because a hardware-encoder path
+silently failed. The trade-off is CPU cost: on a typical laptop 1920×1080 encodes in about
+29 ms per frame, which caps the frame rate near 33 fps regardless of network. The encoder sits
+behind `IFrameEncoder`, so hardware H.264 can be added — see
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Quick start
 
 ### 1. Run the Windows host
 
-Double-click `dist/windows/TabScreen.exe` (requires the .NET 9 Desktop Runtime, which is
-already installed if you built this repo). Then:
+Requires the .NET 9 Desktop Runtime. Then:
 
-1. Pick your monitor, resolution and frame rate.
+1. Pick your monitor, resolution and frame rate. Press **Recommended** for a profile that
+   Wi-Fi carries comfortably (1600×900 at 30 fps).
 2. Click **Start streaming**.
 3. Note the address shown under **ADDRESSES**, e.g. `192.168.1.20:1445`.
 
@@ -39,16 +49,15 @@ Allow TabScreen through Windows Firewall if prompted (private networks).
 
 ### 2. Run the Android app
 
-Install `dist/tabscreen-android-debug.apk` on the tablet, open it, enter the PC address and
-port, and tap **Connect**. The PC screen appears full-screen.
+Install the APK, open it, choose **Local network** or **Secure (SSH)**, enter the details and
+tap **Connect**.
 
-- **Tap** = left click at that point.
-- **Drag** = move the pointer.
-- **Two-finger swipe** = scroll wheel.
-- The small arrow drawn on the tablet shows where the remote pointer is.
+- **Tap** = left click; **drag** = move the pointer.
+- **One- or two-finger swipe** = scroll (the one-finger mode is a toggle in the toolbar).
+- The floating ball shows and hides the toolbar and can be dragged anywhere on screen.
+- The **Keyboard** button opens your tablet's own keyboard and types into the PC.
 
-The PC and tablet must be on the same network. If you are on a corporate or guest network
-that isolates clients, the two may not see each other.
+For internet access, see [docs/REMOTE-ACCESS.md](docs/REMOTE-ACCESS.md).
 
 ## Building from source
 
@@ -68,15 +77,16 @@ cd android
 
 ### Verifying the pipeline without a tablet
 
-The Android emulator needs a hardware hypervisor. If you cannot boot it, run the headless
-integration test, which exercises the real server, wire protocol, JPEG encoding, capture and
-input path over TCP:
+The Android emulator needs a hardware hypervisor. When you cannot boot it, run the headless
+integration test, which exercises the real server, wire protocol, JPEG encoding, capture,
+audio, text input and the reconnect path over TCP:
 
 ```bash
 dotnet run --project test/windows/TabScreen.IntegrationTests/TabScreen.IntegrationTests.csproj
 ```
 
-It prints PASS/FAIL for the handshake, frame decoding, dimensions and shutdown.
+It prints PASS/FAIL for the handshake, frame decoding, audio format, input routing, a client
+takeover, and an idle session that must not be disconnected.
 
 ## Project layout
 
@@ -84,14 +94,15 @@ It prints PASS/FAIL for the handshake, frame decoding, dimensions and shutdown.
 src/windows/TabScreen.Core/     Shared host engine
   Capture/                      IScreenCapture, GDI + DXGI backends, selector
   Encoding/                     IFrameEncoder, JPEG encoder, GDI+ bootstrap
+  Audio/                        WASAPI loopback capture
   Protocol/                     Wire format, packet reader/writer
   Input/                        SendInput sink, coordinate mapping
   Session/                      StreamingServer, ClientConnection
   Diagnostics/                  StreamMetrics
 src/windows/TabScreen.Host/     WPF control panel
-android/                        Kotlin Android client
+android/                        Kotlin Android client (incl. SSH tunnel)
 protocol/README.md              Byte-level wire protocol (source of truth)
-docs/                           Architecture and roadmap
+docs/                           Architecture, roadmap, requirements, remote access
 future/iddcx-driver/            Preserved IddCx research for extend mode
 test/windows/                   Headless integration test
 ```
@@ -101,10 +112,16 @@ test/windows/                   Headless integration test
 - **Interface-driven.** Capture and encoding are interfaces (`IScreenCapture`,
   `IFrameEncoder`) with swap-in implementations, so adding H.264 or the IddCx virtual monitor
   does not disturb the session or UI.
+- **No data is never a failure.** The heartbeat is independent of screen content, and dead
+  peers are detected at the OS level, so a quiet screen or a locked tablet never drops a
+  healthy session.
+- **Never send faster than the link allows.** Capture is paced to the target frame rate and
+  quality adapts under congestion, because a streamer that queues stale frames is worse than
+  one that drops them.
 - **Fail visibly, recover silently.** Bad input packets are ignored, not fatal. A failed
   capture backend is probed out before a session starts.
-- **Small, single-responsibility types.** The server, per-client connection, encoder, capture
-  backend and input sink each own one concern.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the reasoning and
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the reasoning,
+[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full feature status, and
 [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
+

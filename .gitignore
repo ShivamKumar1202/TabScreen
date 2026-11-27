@@ -13,6 +13,10 @@ dist/
 *.obj
 *.zip
 
+# IDE state
+.vs/
+.idea/
+
 # Local SDK / downloads kept out of source control
 .android-sdk/
 .gradle-home/
@@ -24,3 +28,6 @@ dist/
 sample-frame.jpg
 capture.jpg
 *.log
+
+# Local agent tooling config
+.singularityignore
