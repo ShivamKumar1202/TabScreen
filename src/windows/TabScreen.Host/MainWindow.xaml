@@ -96,12 +96,19 @@
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Stream resolution" Style="{StaticResource Caption}" Margin="0,0,0,6" />
-                                <ComboBox x:Name="ResolutionCombo" Padding="8,6">
-                                    <ComboBoxItem Content="1280 × 720 (light)" Tag="1280" />
-                                    <ComboBoxItem Content="1600 × 900 (balanced)" Tag="1600" />
-                                    <ComboBoxItem Content="1920 × 1080 (sharp)" Tag="1920" />
-                                    <ComboBoxItem Content="Native monitor size" Tag="0" />
-                                </ComboBox>
+                                <DockPanel>
+                                    <Button x:Name="RecommendedButton" DockPanel.Dock="Right" Content="Recommended"
+                                            Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="8,0,0,0"
+                                            ToolTip="1600×900 at 30 fps, quality 70: about 3-4 Mbps, which Wi-Fi carries comfortably."
+                                            Click="OnRecommendedClick" />
+                                    <ComboBox x:Name="ResolutionCombo" Padding="8,6">
+                                        <ComboBoxItem Content="1280 × 720 (light)" Tag="1280" />
+                                        <ComboBoxItem Content="1600 × 900 (balanced)" Tag="1600" />
+                                        <ComboBoxItem Content="1920 × 1080 (sharp)" Tag="1920" />
+                                        <ComboBoxItem Content="Native monitor size" Tag="0" />
+                                    </ComboBox>
+                                </DockPanel>
+                                <TextBlock x:Name="BandwidthHint" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="4">
@@ -146,15 +153,34 @@
                             </StackPanel>
                         </Grid>
 
-                        <CheckBox x:Name="ForwardInputCheck" Content="Forward tablet touch input to this PC"
-                                  IsChecked="True" Margin="0,18,0,0" Foreground="{StaticResource Ink}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                            <CheckBox x:Name="ForwardInputCheck" Content="Forward tablet touch input to this PC"
+                                      IsChecked="True" Foreground="{StaticResource Ink}" VerticalAlignment="Center" />
+                            <CheckBox x:Name="ForwardAudioCheck" Content="Stream PC audio to the tablet"
+                                      IsChecked="True" Foreground="{StaticResource Ink}" Margin="24,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <Border Background="{StaticResource AccentSoft}" BorderBrush="#D3E0FF" BorderThickness="1"
+                                CornerRadius="9" Padding="12" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="SECURE REMOTE ACCESS" Style="{StaticResource Caption}" Margin="0,0,0,6" />
+                                <CheckBox x:Name="LoopbackOnlyCheck"
+                                          Content="Accept connections only through an SSH tunnel (loopback only)"
+                                          IsChecked="True" Foreground="{StaticResource Ink}" />
+                                <CheckBox x:Name="AutoListenCheck"
+                                          Content="Resume listening when TabScreen opens (only if it was streaming when closed)"
+                                          IsChecked="True" Foreground="{StaticResource Ink}" Margin="0,6,0,0" />
+                                <TextBlock Foreground="#3B4E77" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"
+                                           Text="With loopback-only on, the port is unreachable from the network and only an SSH tunnel can reach it. Auto-listen keeps the host reachable after a connection drops, so the tablet can reconnect without anyone pressing Start. SSH setup: see docs/REMOTE-ACCESS.md." />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Border>
 
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Live diagnostics" Style="{StaticResource SectionTitle}" />
-                        <UniformGrid Columns="4" Margin="0,18,0,0">
+                        <UniformGrid Columns="3" Margin="0,18,0,0">
                             <StackPanel>
                                 <TextBlock Text="Frame rate" Style="{StaticResource Caption}" />
                                 <TextBlock x:Name="FpsValue" Text="—" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Ink}" Margin="0,2,0,0" />
@@ -172,6 +198,11 @@
                                 <TextBlock x:Name="DroppedValue" Text="—" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Ink}" Margin="0,2,0,0" />
                             </StackPanel>
                         </UniformGrid>
+
+                        <StackPanel Margin="0,14,0,0">
+                            <TextBlock Text="Encoder quality" Style="{StaticResource Caption}" />
+                            <TextBlock x:Name="QualityValue" Text="—" FontSize="13" Foreground="{StaticResource Ink}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
                         <TextBlock x:Name="ResolutionValue" Text="" Style="{StaticResource Caption}" Margin="0,16,0,0" />
                     </StackPanel>
                 </Border>
