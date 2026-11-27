@@ -11,4 +11,19 @@
     <string name="status_idle">Not connected</string>
     <string name="status_streaming">Streaming</string>
     <string name="status_paused">Paused</string>
+    <string name="tool_keyboard">Keyboard</string>
+    <string name="tool_scroll_off">Scroll: off</string>
+    <string name="tool_scroll_on">Scroll: on</string>
+    <string name="tool_hide">Hide</string>
+    <string name="tool_show">Tools</string>
+    <string name="mode_lan">Local network</string>
+    <string name="mode_secure">Secure (SSH)</string>
+    <string name="ssh_host_hint">Public IP or hostname</string>
+    <string name="stream_port_hint">1445</string>
+    <string name="username_hint">Windows username</string>
+    <string name="password_hint">Password</string>
+    <string name="remember_login">Remember my login (stored encrypted on this device)</string>
+    <string name="auto_connect">Reconnect automatically when the app opens</string>
+    <string name="hint_lan">Make sure the PC and tablet are on the same network, and that TabScreen is streaming on the Windows app. The address is shown in the Windows app sidebar.</string>
+    <string name="hint_secure">Connects to the PC\'s SSH server over the internet, then streams through that encrypted tunnel. On the PC: enable OpenSSH Server, and leave TabScreen\'s \"loopback only\" option on. The PC\'s SSH identity is remembered on first connection.</string>
 </resources>

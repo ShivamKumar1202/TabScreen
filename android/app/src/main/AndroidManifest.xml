@@ -33,6 +33,7 @@
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
             android:launchMode="singleTop"
             android:screenOrientation="unspecified"
+            android:windowSoftInputMode="adjustPan"
             android:theme="@style/Theme.TabScreen.Fullscreen" />
     </application>
 </manifest>
