@@ -13,13 +13,13 @@ namespace TabScreen.Core.Encoding;
 /// </summary>
 public sealed class JpegFrameEncoder : IFrameEncoder
 {
-    private readonly int _quality;
     private readonly ImageCodecInfo _jpegCodec;
     private readonly EncoderParameters _encoderParameters;
     private readonly Bitmap _source;
     private readonly Bitmap _scaled;
     private readonly Graphics? _scaleGraphics;
     private readonly byte[] _pinnedCopy;
+    private int _quality;
     private bool _disposed;
 
     public JpegFrameEncoder(int sourceWidth, int sourceHeight, int outputWidth, int outputHeight, int quality = 70)
@@ -55,6 +55,26 @@ public sealed class JpegFrameEncoder : IFrameEncoder
     public int OutputWidth { get; }
 
     public int OutputHeight { get; }
+
+    /// <summary>Current JPEG quality (10-95). Lowering it cuts bandwidth live.</summary>
+    public int Quality => _quality;
+
+    /// <summary>
+    /// Adjusts quality at runtime. Used to shed bandwidth when the link cannot
+    /// keep up, rather than letting frames queue and arrive late.
+    /// </summary>
+    public void SetQuality(int quality)
+    {
+        int clamped = Math.Clamp(quality, 10, 95);
+        if (clamped == _quality) return;
+        _quality = clamped;
+        // Reuse the slot but dispose the old parameter: EncoderParameter wraps a
+        // native handle, so replacing it without disposal leaks one per change.
+        var old = _encoderParameters.Param[0];
+        _encoderParameters.Param[0] = new EncoderParameter(
+            System.Drawing.Imaging.Encoder.Quality, (long)_quality);
+        try { old?.Dispose(); } catch { }
+    }
 
     public byte[]? Encode(ReadOnlySpan<byte> bgra, int stride, long timestampTicks)
     {
