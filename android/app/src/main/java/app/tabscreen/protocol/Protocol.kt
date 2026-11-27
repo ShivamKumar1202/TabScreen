@@ -16,6 +16,10 @@ object MessageType {
     const val STATUS: Byte = 7
     const val REQUEST_KEYFRAME: Byte = 8
     const val DISCONNECT: Byte = 9
+    const val AUDIO: Byte = 10
+    const val AUDIO_FORMAT: Byte = 11
+    const val TEXT: Byte = 12
+    const val CLIENT_VISIBILITY: Byte = 13
 }
 
 object Wire {
@@ -62,6 +66,12 @@ data class Status(
     val bitrateKbps: Int,
     val droppedFrames: Int,
     val roundTripMs: Int,
+)
+
+data class AudioFormat(
+    val sampleRate: Int,
+    val channels: Int,
+    val bitsPerSample: Int,
 )
 
 /** Reads length-prefixed packets from a socket stream. */
@@ -120,7 +130,9 @@ object PacketWriter {
         modifiers: Int = 0,
         pointerId: Int = 0,
     ): ByteArray {
-        val buf = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN)
+        // kind(1) + button(1) + reserved(2) + x(4) + y(4) + wheel(4) +
+        // keyCode(4) + modifiers(4) + pointerId(4) = 28 bytes.
+        val buf = ByteBuffer.allocate(28).order(ByteOrder.LITTLE_ENDIAN)
         buf.put(kind.id)
         buf.put(button.toByte())
         buf.putShort(0)
@@ -140,6 +152,17 @@ object PacketWriter {
     }
 
     fun requestKeyframe(): ByteArray = build(MessageType.REQUEST_KEYFRAME, 0, ByteArray(0))
+
+    /**
+     * Tells the host whether the tablet is actually showing the stream. When it
+     * is not, the host stops encoding frames for us (they would only fill a
+     * buffer nobody reads) and knows that silence from us is expected, not a
+     * sign the app has died.
+     */
+    fun visibility(visible: Boolean): ByteArray =
+        build(MessageType.CLIENT_VISIBILITY, 0, byteArrayOf(if (visible) 1 else 0))
+
+    fun text(text: String): ByteArray = build(MessageType.TEXT, 0, text.toByteArray(Charsets.UTF_8))
 
     fun disconnect(reason: String): ByteArray =
         build(MessageType.DISCONNECT, 0, reason.toByteArray(Charsets.UTF_8))
@@ -181,5 +204,10 @@ object PacketParser {
     fun timestamp(packet: Packet): Long {
         require(packet.payload.size >= 8) { "timestamp payload too short" }
         return ByteBuffer.wrap(packet.payload).order(ByteOrder.LITTLE_ENDIAN).long
+    }
+
+    fun audioFormat(packet: Packet): AudioFormat {
+        val b = ByteBuffer.wrap(packet.payload).order(ByteOrder.LITTLE_ENDIAN)
+        return AudioFormat(b.int, b.int, b.int)
     }
 }

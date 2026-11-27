@@ -10,6 +10,13 @@ using TabScreen.Core.Protocol;
 public interface IInputSink
 {
     void Handle(in InputEvent inputEvent);
+
+    /// <summary>
+    /// Types a Unicode text run from the tablet's soft keyboard. Separate from
+    /// <see cref="Handle"/> because text is variable-length and must not be
+    /// squeezed into the fixed-size pointer/key event.
+    /// </summary>
+    void HandleText(string text) { }
 }
 
 /// <summary>

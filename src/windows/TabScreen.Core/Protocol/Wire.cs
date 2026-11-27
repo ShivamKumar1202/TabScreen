@@ -12,6 +12,11 @@ public enum MessageType : byte
     Status = 7,
     RequestKeyframe = 8,
     Disconnect = 9,
+    Audio = 10,
+    AudioFormat = 11,
+    Text = 12,
+    /// <summary>Client -> host: the tablet's screen is off or the app is backgrounded.</summary>
+    ClientVisibility = 13,
 }
 
 /// <summary>Fixed framing constants for the TabScreen v1 wire protocol.</summary>

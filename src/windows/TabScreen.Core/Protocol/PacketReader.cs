@@ -116,7 +116,9 @@ public static class PacketParser
     public static InputEvent ParseInput(Packet packet)
     {
         var span = packet.Payload.AsSpan();
-        if (span.Length < 24) throw new ProtocolException("Input event too short.");
+        // kind(1) + button(1) + reserved(2) + x(4) + y(4) + wheel(4) +
+        // keyCode(4) + modifiers(4) + pointerId(4) = 28 bytes.
+        if (span.Length < 28) throw new ProtocolException("Input event too short.");
         int offset = 0;
         var kind = (InputKind)ReadByte(span, ref offset);
         var button = (PointerButton)ReadByte(span, ref offset);

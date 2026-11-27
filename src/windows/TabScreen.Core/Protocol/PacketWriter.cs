@@ -72,6 +72,34 @@ public static class PacketWriter
 
     public static byte[] RequestKeyframe() => BuildPacket(MessageType.RequestKeyframe, 0, Array.Empty<byte>());
 
+    /// <summary>
+    /// A variable-length Unicode text run from the tablet's soft keyboard. Typed
+    /// characters are inserted with Unicode SendInput so layout and dead keys do
+    /// not have to be reconstructed from virtual-key codes.
+    /// </summary>
+    public static byte[] Text(string text)
+    {
+        var payload = System.Text.Encoding.UTF8.GetBytes(text ?? string.Empty);
+        return BuildPacket(MessageType.Text, 0, payload);
+    }
+
+    /// <summary>Audio frame: PCM bytes (format announced separately by <see cref="AudioFormat"/>).</summary>
+    public static byte[] Audio(byte[] pcm)
+    {
+        return BuildPacket(MessageType.Audio, 0, pcm);
+    }
+
+    /// <summary>Announces the PCM stream the client should initialise playback with.</summary>
+    public static byte[] AudioFormat(int sampleRate, int channels, int bitsPerSample)
+    {
+        var payload = new byte[12];
+        BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(0, 4), sampleRate);
+        BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(4, 4), channels);
+        BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(8, 4), bitsPerSample);
+        return BuildPacket(MessageType.AudioFormat, 0, payload);
+    }
+
+
     private static byte[] BuildPacket(MessageType type, byte flags, byte[] payload)
     {
         var packet = new byte[Wire.HeaderSize + payload.Length];

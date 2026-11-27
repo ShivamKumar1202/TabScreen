@@ -46,6 +46,9 @@ parsing. A single TCP connection carries video (host -> client) and input
 | 7  | `STATUS`        | host -> client   | `Status`                         |
 | 8  | `REQUEST_KEYFRAME` | client -> host | empty                            |
 | 9  | `DISCONNECT`    | either           | UTF-8 reason string              |
+| 10 | `AUDIO`         | host -> client   | PCM bytes (format from `AUDIO_FORMAT`) |
+| 11 | `AUDIO_FORMAT`  | host -> client   | `AudioFormat`                    |
+| 12 | `TEXT`          | client -> host   | UTF-8 text run from soft keyboard |
 
 ## Payload layouts
 
@@ -95,6 +98,8 @@ u32  modifiers         bit0 shift, bit1 ctrl, bit2 alt, bit3 meta
 u32  pointerId         multi-touch id
 ```
 
+The `InputEvent` payload is exactly **28 bytes**.
+
 The host maps normalized coordinates onto the target monitor rectangle,
 clamping to the image and ignoring letterbox margins.
 
@@ -114,6 +119,34 @@ u32  roundTripMs
 
 8-byte `int64` little-endian microsecond timestamp. The peer echoes it verbatim;
 the sender computes round-trip time from the difference.
+
+### `TEXT` (client -> host)
+
+Payload is a UTF-8 string typed on the tablet's soft keyboard. It is a separate
+message rather than an `InputEvent` because it is variable-length. The host types
+it with Unicode `SendInput`, so the result does not depend on the PC's keyboard
+layout. Deletions are not expressible as text; the client sends a `KEY_DOWN`/`KEY_UP`
+`InputEvent` with `keyCode = 0x08` (VK_BACK) instead.
+
+### `AUDIO_FORMAT` (host -> client)
+
+```
+u32  sampleRate       e.g. 48000
+u32  channels         1 or 2
+u32  bitsPerSample    always 16 (the host converts)
+```
+
+Sent once per connection, before the first `AUDIO` packet. The client uses it to
+build an `AudioTrack`; a format it cannot play is simply not played, and video
+continues.
+
+### `AUDIO` (host -> client)
+
+Raw interleaved 16-bit little-endian PCM in exactly the format announced by
+`AUDIO_FORMAT`. Captured from the PC's system audio via WASAPI loopback, so it is
+whatever the speakers are playing. Packets are sent on a dedicated pump with a
+shallow queue: under congestion the oldest audio is dropped, because audio that
+lags the video is worse than audio that briefly gaps.
 
 ## Design rules
 
