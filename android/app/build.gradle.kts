@@ -41,4 +41,9 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // SSH client for the secure remote tunnel. mwiede's fork is the maintained
+    // line; the original com.jcraft:jsch has been unmaintained since 2018.
+    implementation("com.github.mwiede:jsch:0.2.21")
+    // Encrypted-at-rest storage for the saved SSH password.
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
 }
