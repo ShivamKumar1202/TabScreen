@@ -9,8 +9,8 @@ TabScreen has two halves that work together:
 - **Android app**: shows the screen full-screen, plays the audio, and sends your touch,
   stylus and keyboard input back to the PC.
 
-This is **mirror mode**. A true Windows "extend" virtual monitor (an IddCx driver) is a later
-milestone; see [docs/ROADMAP.md](docs/ROADMAP.md).
+<!-- This is **mirror mode**. A true Windows "extend" virtual monitor (an IddCx driver) is a later
+milestone; see [docs/ROADMAP.md](docs/ROADMAP.md). -->
 
 ## Features
 
@@ -30,9 +30,7 @@ milestone; see [docs/ROADMAP.md](docs/ROADMAP.md).
 
 JPEG needs no GPU, so the display cannot come up black because a hardware-encoder path
 silently failed. The trade-off is CPU cost: on a typical laptop 1920×1080 encodes in about
-29 ms per frame, which caps the frame rate near 33 fps regardless of network. The encoder sits
-behind `IFrameEncoder`, so hardware H.264 can be added — see
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+29 ms per frame, which caps the frame rate near 33 fps regardless of network.
 
 ## Quick start
 
@@ -56,8 +54,8 @@ tap **Connect**.
 - **One- or two-finger swipe** = scroll (the one-finger mode is a toggle in the toolbar).
 - The floating ball shows and hides the toolbar and can be dragged anywhere on screen.
 - The **Keyboard** button opens your tablet's own keyboard and types into the PC.
-
-For internet access, see [docs/REMOTE-ACCESS.md](docs/REMOTE-ACCESS.md).
+<!-- 
+For internet access, see [docs/REMOTE-ACCESS.md](docs/REMOTE-ACCESS.md). -->
 
 ## Building from source
 
@@ -120,8 +118,8 @@ test/windows/                   Headless integration test
   one that drops them.
 - **Fail visibly, recover silently.** Bad input packets are ignored, not fatal. A failed
   capture backend is probed out before a session starts.
-
+<!-- 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the reasoning,
 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the full feature status, and
-[docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
+[docs/ROADMAP.md](docs/ROADMAP.md) for what comes next. -->
 
